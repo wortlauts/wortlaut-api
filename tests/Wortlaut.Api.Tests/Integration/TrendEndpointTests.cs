@@ -76,6 +76,15 @@ public class TrendEndpointTests(ApiFixture api)
         Assert.True(response.Body.GetProperty("errors").TryGetProperty("bucket", out _));
     }
 
+    [Fact]
+    public async Task NormalizeThatIsNoBoolean_IsAnsweredWithAProblemDocument()
+    {
+        var response = await ApiResponse.GetAsync(api.Api, "/v1/trends?q=Wort&normalize=maybe");
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.Status);
+        Assert.Equal(400, response.Body.GetProperty("status").GetInt32());
+    }
+
     private static List<(string Key, long Count, long Total, double? Ratio)> Points(ApiResponse response) =>
         response.Body.GetProperty("points").EnumerateArray()
             .Select(point => (

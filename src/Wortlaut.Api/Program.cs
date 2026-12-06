@@ -28,6 +28,7 @@ builder.Services.AddScoped<TrendService>();
 builder.Services.AddScoped<SpeakerService>();
 
 builder.Services.AddProblemDetails();
+builder.Services.Configure<RouteHandlerOptions>(options => options.ThrowOnBadRequest = false);
 builder.Services.AddExceptionHandler<SpeechIndexExceptionHandler>();
 builder.Services.AddHealthChecks().AddCheck<EsHealthCheck>("elasticsearch");
 builder.Services.AddOpenApi("v1", options =>
@@ -41,6 +42,7 @@ builder.Services.AddOpenApi("v1", options =>
 var app = builder.Build();
 
 app.UseExceptionHandler();
+app.UseStatusCodePages();
 
 app.MapOpenApi();
 app.UseSwaggerUI(options => options.SwaggerEndpoint("/openapi/v1.json", "Wortlaut API v1"));

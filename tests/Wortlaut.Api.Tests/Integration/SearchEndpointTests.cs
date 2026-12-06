@@ -138,6 +138,20 @@ public class SearchEndpointTests(ApiFixture api)
         Assert.True(response.Body.GetProperty("errors").TryGetProperty(parameter, out _));
     }
 
+    [Theory]
+    [InlineData("page=NaN")]
+    [InlineData("page_size=1.5")]
+    [InlineData("legislative_period=twenty")]
+    [InlineData("from=yesterday")]
+    [InlineData("to=2026-13-40")]
+    public async Task UnparsableValue_IsAnsweredWithAProblemDocument(string query)
+    {
+        var response = await Search(query);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.Status);
+        Assert.Equal(400, response.Body.GetProperty("status").GetInt32());
+    }
+
     private Task<ApiResponse> Search(string query) =>
         ApiResponse.GetAsync(api.Api, $"/v1/speeches/search?{query}");
 }
