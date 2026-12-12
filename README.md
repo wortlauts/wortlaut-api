@@ -93,3 +93,7 @@ docker run --rm -p 8080:8080 -e Elasticsearch__Url=http://host.docker.internal:9
 ```
 
 CI builds the image and pushes it to `ghcr.io/wortlauts/wortlaut-api` on every push to `main`.
+
+## Licence
+
+The code is released under the [MIT licence](LICENSE). The speeches the API serves are official works of the Bundestag and are not covered by this licence.
