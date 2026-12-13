@@ -18,7 +18,10 @@ public sealed record SpeechDetail(
     IReadOnlyList<ReactionInfo> Reactions,
     int WordCount,
     string SourceUrl,
-    RightsInfo Rights);
+    RightsInfo Rights)
+{
+    public string? HighlightedText { get; init; }
+}
 
 public sealed record SearchHit
 {

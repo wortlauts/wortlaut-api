@@ -20,7 +20,13 @@ internal static class TextQuery
         };
     }
 
-    public static string HighlightField(SearchMode mode) => mode == SearchMode.Stem ? StemmedField : ExactField;
+    public static object Highlight(SearchMode mode, object fieldOptions) => new
+    {
+        encoder = "html",
+        pre_tags = new[] { "<mark>" },
+        post_tags = new[] { "</mark>" },
+        fields = Field(mode == SearchMode.Stem ? StemmedField : ExactField, fieldOptions),
+    };
 
     public static Dictionary<string, object> Field(string name, object value) => new() { [name] = value };
 }

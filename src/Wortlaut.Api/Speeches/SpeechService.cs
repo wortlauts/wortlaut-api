@@ -17,4 +17,11 @@ public sealed class SpeechService(ISpeechIndex index)
         var source = await index.FindSpeechAsync(id, cancellationToken);
         return source?.Deserialize<SpeechDetail>(ApiJson.Options);
     }
+
+    public async Task<SpeechDetail?> FindHighlightedAsync(
+        string id, string query, SearchMode mode, CancellationToken cancellationToken)
+    {
+        var result = await index.SearchAsync(HighlightedSpeechQueryBuilder.Build(id, query, mode), cancellationToken);
+        return SearchResponseMapper.MapHighlightedSpeech(result);
+    }
 }
