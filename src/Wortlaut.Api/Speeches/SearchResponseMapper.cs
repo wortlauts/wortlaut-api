@@ -23,14 +23,14 @@ internal static class SearchResponseMapper
 
     public static SpeechDetail? MapHighlightedSpeech(JsonElement result)
     {
-        var hit = result.GetProperty("hits").GetProperty("hits").EnumerateArray().Cast<JsonElement?>().FirstOrDefault();
-        if (hit is not { } found)
+        var hits = result.GetProperty("hits").GetProperty("hits");
+        if (hits.GetArrayLength() == 0)
         {
             return null;
         }
 
-        var speech = found.GetProperty("_source").Deserialize<SpeechDetail>(ApiJson.Options)!;
-        return speech with { HighlightedText = HighlightsOf(found).SingleOrDefault() };
+        var speech = hits[0].GetProperty("_source").Deserialize<SpeechDetail>(ApiJson.Options)!;
+        return speech with { HighlightedText = HighlightsOf(hits[0]).SingleOrDefault() };
     }
 
     public static IReadOnlyList<FacetValue> FacetValues(JsonElement termsAggregation) =>

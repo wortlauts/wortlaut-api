@@ -48,6 +48,30 @@ public class SpeechEndpointTests(ApiFixture api)
         Assert.Contains("<mark>Verwaltungen</mark>", response.Body.GetProperty("highlighted_text").GetString());
     }
 
+    [Fact]
+    public async Task PhraseMode_MarksThePhraseAsOnePassage()
+    {
+        var response = await GetSpeech("?q=soziale%20Marktwirtschaft&mode=phrase");
+
+        Assert.Contains("<mark>soziale Marktwirtschaft</mark>", response.Body.GetProperty("highlighted_text").GetString());
+    }
+
+    [Fact]
+    public async Task PhraseMode_DoesNotMarkInflectedForms()
+    {
+        var response = await GetSpeech("?q=Verwaltung&mode=phrase");
+
+        Assert.False(response.Body.TryGetProperty("highlighted_text", out _));
+    }
+
+    [Fact]
+    public async Task FuzzyMode_MarksAMisspelledTerm()
+    {
+        var response = await GetSpeech("?q=Digitalisierun&mode=fuzzy");
+
+        Assert.Contains("<mark>Digitalisierung</mark>", response.Body.GetProperty("highlighted_text").GetString());
+    }
+
     [Theory]
     [InlineData("")]
     [InlineData("?q=Atomkraft")]
