@@ -126,13 +126,27 @@
         "tags": [
           "Speeches"
         ],
-        "summary": "Get one speech with its full text, reactions and source",
+        "summary": "Get one speech with its full text, reactions and source, optionally with a search term marked",
         "operationId": "GetSpeech",
         "parameters": [
           {
             "name": "id",
             "in": "path",
             "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "mode",
+            "in": "query",
             "schema": {
               "type": "string"
             }
@@ -145,6 +159,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/SpeechDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
                 }
               }
             }
@@ -649,6 +673,12 @@
           },
           "rights": {
             "$ref": "#/components/schemas/RightsInfo"
+          },
+          "highlighted_text": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },

@@ -23,7 +23,8 @@ internal static class SearchQueryBuilder
 
         if (request.Query is not null)
         {
-            query["highlight"] = Highlight(request.Mode);
+            query["highlight"] = TextQuery.Highlight(
+                request.Mode, new { fragment_size = FragmentSize, number_of_fragments = FragmentsPerHit });
         }
 
         return query;
@@ -93,15 +94,5 @@ internal static class SearchQueryBuilder
             nested = new { path = "reactions" },
             aggs = new { types = new { terms = new { field = "reactions.type", size = FacetSize } } },
         },
-    };
-
-    private static object Highlight(SearchMode mode) => new
-    {
-        encoder = "html",
-        pre_tags = new[] { "<mark>" },
-        post_tags = new[] { "</mark>" },
-        fields = TextQuery.Field(
-            TextQuery.HighlightField(mode),
-            new { fragment_size = FragmentSize, number_of_fragments = FragmentsPerHit }),
     };
 }

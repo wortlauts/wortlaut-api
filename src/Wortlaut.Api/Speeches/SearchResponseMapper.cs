@@ -21,6 +21,18 @@ internal static class SearchResponseMapper
                 Reaction: FacetValues(aggregations.GetProperty("reaction").GetProperty("types"))));
     }
 
+    public static SpeechDetail? MapHighlightedSpeech(JsonElement result)
+    {
+        var hits = result.GetProperty("hits").GetProperty("hits");
+        if (hits.GetArrayLength() == 0)
+        {
+            return null;
+        }
+
+        var speech = hits[0].GetProperty("_source").Deserialize<SpeechDetail>(ApiJson.Options)!;
+        return speech with { HighlightedText = HighlightsOf(hits[0]).SingleOrDefault() };
+    }
+
     public static IReadOnlyList<FacetValue> FacetValues(JsonElement termsAggregation) =>
         termsAggregation.GetProperty("buckets").EnumerateArray()
             .Select(bucket => new FacetValue(KeyOf(bucket), bucket.GetProperty("doc_count").GetInt64()))

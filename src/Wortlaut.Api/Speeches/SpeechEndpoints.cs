@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Wortlaut.Api.Http;
 
 namespace Wortlaut.Api.Speeches;
 
@@ -17,13 +18,33 @@ internal static class SpeechEndpoints
             .Produces<SearchResponse>()
             .ProducesValidationProblem();
 
-        speeches.MapGet("/{id}", async (string id, SpeechService service, CancellationToken cancellationToken) =>
-            await service.FindAsync(id, cancellationToken) is { } speech
-                ? Results.Ok(speech)
-                : Results.Problem(statusCode: StatusCodes.Status404NotFound, title: "Speech not found"))
+        speeches.MapGet("/{id}", GetSpeechAsync)
             .WithName("GetSpeech")
-            .WithSummary("Get one speech with its full text, reactions and source")
+            .WithSummary("Get one speech with its full text, reactions and source, optionally with a search term marked")
             .Produces<SpeechDetail>()
+            .ProducesValidationProblem()
             .ProducesProblem(StatusCodes.Status404NotFound);
+    }
+
+    private static async Task<IResult> GetSpeechAsync(
+        string id,
+        [FromQuery(Name = "q")] string? query,
+        [FromQuery(Name = "mode")] string? mode,
+        SpeechService service,
+        CancellationToken cancellationToken)
+    {
+        var errors = new ParameterErrors();
+        var searchMode = errors.ParseEnum("mode", mode, SearchMode.Stem);
+        if (errors.Any)
+        {
+            return Results.ValidationProblem(errors.ToDictionary());
+        }
+
+        var speech = string.IsNullOrWhiteSpace(query)
+            ? await service.FindAsync(id, cancellationToken)
+            : await service.FindHighlightedAsync(id, query.Trim(), searchMode, cancellationToken);
+        return speech is null
+            ? Results.Problem(statusCode: StatusCodes.Status404NotFound, title: "Speech not found")
+            : Results.Ok(speech);
     }
 }
