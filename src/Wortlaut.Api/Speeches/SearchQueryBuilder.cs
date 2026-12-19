@@ -30,17 +30,7 @@ internal static class SearchQueryBuilder
 
     private static List<object> Filters(SearchRequest request)
     {
-        var filters = new List<object>();
-
-        if (request.Faction is not null)
-        {
-            filters.Add(SpeechFilters.Faction(request.Faction));
-        }
-
-        if (request.Speaker is not null)
-        {
-            filters.Add(SpeechFilters.Speaker(request.Speaker));
-        }
+        var filters = SpeechFilters.Of(request.Faction, request.Speaker);
 
         if (request.LegislativePeriod is not null)
         {

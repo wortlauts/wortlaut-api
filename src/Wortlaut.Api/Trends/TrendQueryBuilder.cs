@@ -14,7 +14,7 @@ internal static class TrendQueryBuilder
         return new
         {
             size = 0,
-            query = new { @bool = new { filter = Filters(request) } },
+            query = new { @bool = new { filter = SpeechFilters.Of(request.Faction, request.Speaker) } },
             aggs = new { buckets },
         };
     }
@@ -30,21 +30,4 @@ internal static class TrendQueryBuilder
             ["date_histogram"] = new { field = "date", calendar_interval = "year", format = "yyyy", min_doc_count = 0 },
         },
     };
-
-    private static List<object> Filters(TrendRequest request)
-    {
-        var filters = new List<object>();
-
-        if (request.Faction is not null)
-        {
-            filters.Add(SpeechFilters.Faction(request.Faction));
-        }
-
-        if (request.Speaker is not null)
-        {
-            filters.Add(SpeechFilters.Speaker(request.Speaker));
-        }
-
-        return filters;
-    }
 }
