@@ -191,7 +191,7 @@
         "tags": [
           "Trends"
         ],
-        "summary": "Count the speeches containing a term per year or legislative period, optionally normalised",
+        "summary": "Count the speeches containing a term (or all speeches without one) per year or legislative period, optionally normalised",
         "operationId": "GetTrends",
         "parameters": [
           {
@@ -224,6 +224,13 @@
           },
           {
             "name": "faction",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "speaker",
             "in": "query",
             "schema": {
               "type": "string"

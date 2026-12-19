@@ -48,6 +48,16 @@ public class SearchEndpointTests(ApiFixture api)
     }
 
     [Fact]
+    public async Task WithoutQuery_HitsCarryTheBeginningOfTheSpeech()
+    {
+        var response = await Search("speaker=Frager");
+
+        var excerpt = response.Body.GetProperty("hits")[0].GetProperty("highlights")[0].GetString();
+        Assert.StartsWith("Die Verwaltung muss schlanker werden.", excerpt);
+        Assert.DoesNotContain("<mark>", excerpt);
+    }
+
+    [Fact]
     public async Task Hits_DoNotCarryTheFullText()
     {
         var response = await Search("q=Digitalisierung");

@@ -10,7 +10,7 @@ internal static class SearchQueryBuilder
 
     public static Dictionary<string, object> Build(SearchRequest request)
     {
-        var query = new Dictionary<string, object>
+        return new Dictionary<string, object>
         {
             ["from"] = (request.Page - 1) * request.PageSize,
             ["size"] = request.PageSize,
@@ -19,30 +19,18 @@ internal static class SearchQueryBuilder
             ["query"] = new { @bool = new { must = new[] { TextQuery.Build(request.Query, request.Mode) }, filter = Filters(request) } },
             ["sort"] = Sort(request.Sort),
             ["aggs"] = Facets(),
+            ["highlight"] = Highlight(request),
         };
-
-        if (request.Query is not null)
-        {
-            query["highlight"] = TextQuery.Highlight(
-                request.Mode, new { fragment_size = FragmentSize, number_of_fragments = FragmentsPerHit });
-        }
-
-        return query;
     }
+
+    private static object Highlight(SearchRequest request) =>
+        request.Query is null
+            ? TextQuery.LeadingExcerpt(FragmentSize)
+            : TextQuery.Highlight(request.Mode, new { fragment_size = FragmentSize, number_of_fragments = FragmentsPerHit });
 
     private static List<object> Filters(SearchRequest request)
     {
-        var filters = new List<object>();
-
-        if (request.Faction is not null)
-        {
-            filters.Add(new { term = TextQuery.Field("speaker.faction", request.Faction) });
-        }
-
-        if (request.Speaker is not null)
-        {
-            filters.Add(new { match_phrase = TextQuery.Field("speaker.name", request.Speaker) });
-        }
+        var filters = SpeechFilters.Of(request.Faction, request.Speaker);
 
         if (request.LegislativePeriod is not null)
         {

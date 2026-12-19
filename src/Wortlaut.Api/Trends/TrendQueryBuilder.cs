@@ -14,7 +14,7 @@ internal static class TrendQueryBuilder
         return new
         {
             size = 0,
-            query = new { @bool = new { filter = FactionFilter(request.Faction) } },
+            query = new { @bool = new { filter = SpeechFilters.Of(request.Faction, request.Speaker) } },
             aggs = new { buckets },
         };
     }
@@ -30,7 +30,4 @@ internal static class TrendQueryBuilder
             ["date_histogram"] = new { field = "date", calendar_interval = "year", format = "yyyy", min_doc_count = 0 },
         },
     };
-
-    private static object[] FactionFilter(string? faction) =>
-        faction is null ? [] : [new { term = TextQuery.Field("speaker.faction", faction) }];
 }

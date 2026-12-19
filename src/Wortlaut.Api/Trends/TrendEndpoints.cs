@@ -11,7 +11,7 @@ internal static class TrendEndpoints
                 : Results.ValidationProblem(errors))
             .WithTags("Trends")
             .WithName("GetTrends")
-            .WithSummary("Count the speeches containing a term per year or legislative period, optionally normalised")
+            .WithSummary("Count the speeches containing a term (or all speeches without one) per year or legislative period, optionally normalised")
             .Produces<TrendResponse>()
             .ProducesValidationProblem();
 }
