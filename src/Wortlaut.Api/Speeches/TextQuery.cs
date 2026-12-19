@@ -28,5 +28,11 @@ internal static class TextQuery
         fields = Field(mode == SearchMode.Stem ? StemmedField : ExactField, fieldOptions),
     };
 
+    public static object LeadingExcerpt(int size) => new
+    {
+        encoder = "html",
+        fields = Field(StemmedField, new { no_match_size = size }),
+    };
+
     public static Dictionary<string, object> Field(string name, object value) => new() { [name] = value };
 }

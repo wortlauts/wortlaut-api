@@ -36,12 +36,14 @@ public class SearchQueryBuilderTests
     }
 
     [Fact]
-    public void WithoutQuery_EverythingMatchesAndNothingIsHighlighted()
+    public void WithoutQuery_EverythingMatchesAndTheBeginningOfTheTextIsReturnedAsExcerpt()
     {
         var query = Build(Request(query: null));
 
         Assert.NotNull(query["query"]!["bool"]!["must"]![0]!["match_all"]);
-        Assert.Null(query["highlight"]);
+        var field = Assert.Single(query["highlight"]!["fields"]!.AsObject());
+        Assert.Equal("text", field.Key);
+        Assert.Equal(200, field.Value!["no_match_size"]!.GetValue<int>());
     }
 
     [Theory]
