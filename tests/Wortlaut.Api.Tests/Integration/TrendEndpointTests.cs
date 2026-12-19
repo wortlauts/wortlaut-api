@@ -59,12 +59,33 @@ public class TrendEndpointTests(ApiFixture api)
     }
 
     [Fact]
-    public async Task MissingTerm_IsAValidationProblem()
+    public async Task WithoutTerm_CountsEverySpeech()
     {
-        var response = await ApiResponse.GetAsync(api.Api, "/v1/trends");
+        var response = await ApiResponse.GetAsync(api.Api, "/v1/trends?bucket=legislative_period");
 
-        Assert.Equal(HttpStatusCode.BadRequest, response.Status);
-        Assert.True(response.Body.GetProperty("errors").TryGetProperty("q", out _));
+        Assert.Equal(
+            [("20", 1L, 1L), ("21", 5L, 5L)],
+            Points(response).Select(point => (point.Key, point.Count, point.Total)));
+    }
+
+    [Fact]
+    public async Task SpeakerFilter_CountsTheSpeechesOfThatSpeaker()
+    {
+        var response = await ApiResponse.GetAsync(api.Api, "/v1/trends?speaker=Muster&bucket=year");
+
+        Assert.Equal(
+            [("2022", 1L, 1L), ("2025", 1L, 1L)],
+            Points(response).Where(point => point.Total > 0).Select(point => (point.Key, point.Count, point.Total)));
+    }
+
+    [Fact]
+    public async Task SpeakerFilter_CombinesWithTheTerm()
+    {
+        var response = await ApiResponse.GetAsync(api.Api, "/v1/trends?q=Breitband&speaker=Muster&bucket=year");
+
+        Assert.Equal(
+            [("2022", 1L, 1L), ("2025", 0L, 1L)],
+            Points(response).Where(point => point.Total > 0).Select(point => (point.Key, point.Count, point.Total)));
     }
 
     [Fact]

@@ -14,7 +14,7 @@ internal static class TrendQueryBuilder
         return new
         {
             size = 0,
-            query = new { @bool = new { filter = FactionFilter(request.Faction) } },
+            query = new { @bool = new { filter = Filters(request) } },
             aggs = new { buckets },
         };
     }
@@ -31,6 +31,20 @@ internal static class TrendQueryBuilder
         },
     };
 
-    private static object[] FactionFilter(string? faction) =>
-        faction is null ? [] : [new { term = TextQuery.Field("speaker.faction", faction) }];
+    private static List<object> Filters(TrendRequest request)
+    {
+        var filters = new List<object>();
+
+        if (request.Faction is not null)
+        {
+            filters.Add(SpeechFilters.Faction(request.Faction));
+        }
+
+        if (request.Speaker is not null)
+        {
+            filters.Add(SpeechFilters.Speaker(request.Speaker));
+        }
+
+        return filters;
+    }
 }

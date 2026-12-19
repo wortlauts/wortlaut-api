@@ -33,9 +33,9 @@ curl "http://localhost:5000/v1/speeches/search?q=Digitalisierung&faction=SPD&fro
 
 | Endpoint | Purpose |
 | --- | --- |
-| `GET /v1/speeches/search` | Search speeches. Parameters: `q`, `mode` (`stem`, `phrase`, `fuzzy`), `from`, `to`, `faction`, `speaker`, `legislative_period`, `reaction` (`applause`, `laughter`, `heckle`, `objection`), `sort` (`relevance`, `date`), `page`, `page_size`. Returns hits with highlights and facet counts. |
+| `GET /v1/speeches/search` | Search speeches. Parameters: `q`, `mode` (`stem`, `phrase`, `fuzzy`), `from`, `to`, `faction`, `speaker`, `legislative_period`, `reaction` (`applause`, `laughter`, `heckle`, `objection`), `sort` (`relevance`, `date`), `page`, `page_size`. Returns hits with highlights and facet counts. Without `q` the highlights hold the beginning of each speech instead. |
 | `GET /v1/speeches/{id}` | One speech with its full text, reactions, source and rights. With `q` (and `mode`) the matches are marked in `highlighted_text`. |
-| `GET /v1/trends` | Number of speeches containing a term per `bucket` (`year`, `legislative_period`), with `normalize=true` as share of all speeches in the bucket. |
+| `GET /v1/trends` | Number of speeches containing a term per `bucket` (`year`, `legislative_period`), with `normalize=true` as share of all speeches in the bucket. Narrow it with `faction` and `speaker`; without `q` every speech counts. |
 | `GET /v1/speakers/suggest` | Autocomplete for speakers by the beginning of a name. |
 
 Invalid parameters are answered with `400` and a problem document that names the parameter. If Elasticsearch is not reachable, the API answers `503` without internal details.
